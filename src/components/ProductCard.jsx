@@ -152,9 +152,9 @@ const ProductCard = React.memo(function ProductCard({ product, onQuickView }) {
         </h3>
 
         {/* Color Swatches */}
-        {colors && colors.length > 0 && (
-          <div className="product-swatches">
-            {colors.map((col, idx) => {
+        <div className="product-swatches">
+          {colors && colors.length > 0 ? (
+            colors.map((col, idx) => {
               const isSelected = selectedColor?.name === col.name;
               return (
                 <button
@@ -171,12 +171,14 @@ const ProductCard = React.memo(function ProductCard({ product, onQuickView }) {
                   aria-label={`Select ${col.name}`}
                 />
               );
-            })}
-          </div>
-        )}
+            })
+          ) : (
+            <span style={{ display: 'inline-block', height: '12px', visibility: 'hidden' }}>&nbsp;</span>
+          )}
+        </div>
 
         {/* Price + Actions button */}
-        <div className="product-bottom-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '0.5rem' }}>
+        <div className="product-bottom-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto', paddingTop: '0.5rem' }}>
           <div className="product-price-container">
             <span className="product-price">₹{displayPrice.toLocaleString('en-IN')}</span>
             {displayOriginalPrice && (

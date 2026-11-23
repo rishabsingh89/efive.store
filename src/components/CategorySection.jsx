@@ -135,7 +135,7 @@ export default function CategorySection({ categoryId, onClose, onQuickView }) {
 
         {/* Products Grid */}
         <div style={styles.gridContainer}>
-          <div style={styles.productGrid}>
+          <div className="catalog-product-grid">
             {categoryProducts.map((product, index) => (
               <div
                 key={product.id}
@@ -408,5 +408,8 @@ const styles = {
   },
   gridItem: {
     opacity: 0,
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'column',
   },
 };
