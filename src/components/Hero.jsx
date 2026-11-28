@@ -1,60 +1,65 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { getHeroCMS } from '../data/products';
 
 const defaultSlides = [
   {
     id: 1,
-    titleLine1: 'Bespoke Architecture, Construction &',
+    titleLine1: 'Curated Furniture &',
     titleLine2: 'Interior Projects',
-    italicText: 'Designed with Purpose, Built to Last',
+    italicText: 'Starting From ₹3k (Only)',
     description:
-      'At Efive Studio, every project is chosen with intent. We blend thoughtful architectural design, meticulous construction, and refined interiors to create spaces that are distinctive, functional, and enduring.',
+      'At Efive Studio, every piece is chosen with intent. Thoughtful architectural design, meticulous craftsmanship, and refined interiors tailored for enduring living.',
     image: '/hero_bed_2.jpg',
+    focalPosition: 'center 58%',
     primaryCta: 'Submit Your Enquiry',
     secondaryCta: 'Explore Our Work',
   },
   {
     id: 2,
-    titleLine1: 'Precision Manufacturing & Craftsmanship —',
-    titleLine2: 'Direct From Factory',
-    italicText: 'Precision Built, Designed to Endure',
+    titleLine1: 'Precision Manufacturing &',
+    titleLine2: 'Craftsmanship',
+    italicText: 'Direct From Factory',
     description:
-      'From ethically sourced solid hardwoods to precision CNC engineering. Better furniture, zero middlemen, and a sustainable tomorrow built into every joint.',
+      'From ethically sourced solid hardwoods to precision engineering. Better furniture, zero middlemen, and lasting durability built into every joint.',
     image: '/realistic_manufacturing.jpg',
+    focalPosition: 'center 30%',
     primaryCta: 'Submit Your Enquiry',
     secondaryCta: 'Explore Our Work',
   },
   {
     id: 3,
     titleLine1: 'White-Glove Safe Delivery —',
-    titleLine2: 'Right To Your Doorstep',
-    italicText: 'Utmost Care, Direct to Your Room of Choice',
+    titleLine2: '',
+    italicText: 'Right To Your Doorstep',
     description:
-      'We treat every curated piece with reverence. Experience seamless, scheduled delivery handled by our trained logistics specialists across India.',
+      'We treat every curated piece with utmost care. Experience seamless, scheduled delivery handled by our trained logistics team across India.',
     image: '/delivery_realistic.jpg',
+    focalPosition: 'center 35%',
     primaryCta: 'Submit Your Enquiry',
     secondaryCta: 'Explore Our Work',
   },
   {
     id: 4,
-    titleLine1: 'Master Assembly & Turnkey Setup —',
-    titleLine2: 'Perfect In Every Detail',
-    italicText: 'Sit Back & Relax, We Handle Everything',
+    titleLine1: 'Expertly Crafted &',
+    titleLine2: 'Master Assembly',
+    italicText: 'Perfect In Every Detail',
     description:
-      'Our certified craftsmen assemble and align your furniture with surgical precision, leaving your space pristine, clean, and immediately ready to experience.',
+      'Sit back and relax. Our skilled professionals assemble and align your furniture with precision, leaving your space clean and ready to enjoy.',
     image: '/assembly_realistic.jpg',
+    focalPosition: '36% 42%',
     primaryCta: 'Submit Your Enquiry',
     secondaryCta: 'Explore Our Work',
   },
   {
     id: 5,
     titleLine1: 'Elevated Contemporary Living —',
-    titleLine2: 'The Ultimate Comfort',
-    italicText: 'Spaces Curated For A Lifetime of Memories',
+    titleLine2: '',
+    italicText: 'The Ultimate Comfort',
     description:
-      'Transform four walls into a serene sanctuary. Uncompromising comfort, architectural beauty, and lasting memories start with the perfect foundation.',
+      'Turn your house into a serene sanctuary. Quality sleep, peaceful spaces, and lasting memories start with the perfect foundation.',
     image: '/happy_living.jpg',
+    focalPosition: '42% 40%',
     primaryCta: 'Submit Your Enquiry',
     secondaryCta: 'Explore Our Work',
   },
@@ -65,16 +70,25 @@ const Hero = React.memo(function Hero({ onExploreClick, onEnquiryClick }) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 
-  // Sync CMS slides if user customized them in Admin
+  // Cleanly merge CMS fields without duplicating titles or dropping default copy
   const slides = (heroCMS?.slides && heroCMS.slides.length > 0)
-    ? heroCMS.slides.map((s, idx) => ({
-        ...defaultSlides[idx % defaultSlides.length],
-        ...s,
-        titleLine1: s.title || defaultSlides[idx % defaultSlides.length].titleLine1,
-        italicText: s.subtitle || defaultSlides[idx % defaultSlides.length].italicText,
-        description: s.description || defaultSlides[idx % defaultSlides.length].description,
-        image: s.image || defaultSlides[idx % defaultSlides.length].image,
-      }))
+    ? heroCMS.slides.map((s, idx) => {
+        const def = defaultSlides[idx % defaultSlides.length];
+        // Clean CMS headline: only reuse default titleLine2 if CMS has NO custom title
+        const hasCustomTitle = typeof s.title === 'string' && s.title.trim().length > 0;
+        const rawTitle1 = hasCustomTitle ? s.title.trim() : def.titleLine1;
+        const rawTitle2 = s.titleLine2 !== undefined ? s.titleLine2 : (hasCustomTitle ? '' : def.titleLine2);
+        return {
+          ...def,
+          ...s,
+          titleLine1: rawTitle2 ? rawTitle1 : rawTitle1.replace(/[,—\s]+$/, ''),
+          titleLine2: rawTitle2 ? rawTitle2.replace(/[,—\s]+$/, '') : '',
+          italicText: (s.subtitle && s.subtitle.trim()) || def.italicText,
+          description: (s.description && s.description.trim()) || def.description,
+          image: s.image || def.image,
+          focalPosition: s.focalPosition || def.focalPosition,
+        };
+      })
     : defaultSlides;
 
   const totalSlides = slides.length;
@@ -101,7 +115,7 @@ const Hero = React.memo(function Hero({ onExploreClick, onEnquiryClick }) {
     return () => clearInterval(timer);
   }, [isHovered, totalSlides]);
 
-  // Keyboard navigation (left/right arrow keys)
+  // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'ArrowLeft') {
@@ -131,35 +145,75 @@ const Hero = React.memo(function Hero({ onExploreClick, onEnquiryClick }) {
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* ── Background Slides with Ken Burns Effect ── */}
-      <div className="hero-slides">
-        {slides.map((slide, idx) => (
-          <div
-            key={slide.id || idx}
-            className={`slide ${idx === currentSlide ? 'active' : ''}`}
-            style={{ backgroundImage: `url('${slide.image}')` }}
-            aria-hidden={idx !== currentSlide}
-          />
-        ))}
+      {/* ── Media Showcase Wrapper: fullscreen on desktop, natural landscape stage on mobile/tablet ── */}
+      <div className="hero-media-stage">
+        <div className="hero-slides">
+          {slides.map((slide, idx) => (
+            <div
+              key={slide.id || idx}
+              className={`slide ${idx === currentSlide ? 'active' : ''}`}
+              aria-hidden={idx !== currentSlide}
+            >
+              <img
+                src={slide.image}
+                alt={slide.titleLine1 || 'Efive Studio Showcase'}
+                className="slide-img"
+                style={{ objectPosition: slide.focalPosition || 'center center' }}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* ── Dual Cinematic Scrim Overlay ── */}
+        <div className="hero-overlay" />
+
+        {/* ── Slider Controls (Arrows + Dots) ── */}
+        <div className="slide-controls">
+          <button
+            type="button"
+            className="slide-prev"
+            onClick={prevSlide}
+            aria-label="Previous slide"
+          >
+            <ChevronLeft size={18} />
+          </button>
+
+          <div className="slide-dots">
+            {slides.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                className={`slide-dot ${idx === currentSlide ? 'active' : ''}`}
+                onClick={() => setCurrentSlide(idx)}
+                aria-label={`Go to slide ${idx + 1}`}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="slide-next"
+            onClick={nextSlide}
+            aria-label="Next slide"
+          >
+            <ChevronRight size={18} />
+          </button>
+        </div>
       </div>
 
-      {/* ── Dual Cinematic Scrim Overlay ── */}
-      <div className="hero-overlay" />
-
-      {/* ── Editorial Centered Content ── */}
+      {/* ── Editorial Content Block ── */}
       <div className="hero-content hero-content--editorial">
         <h1 className="hero-title">
-          {current.titleLine1}{' '}
-          {current.titleLine2 && (
+          {current.titleLine1}
+          {current.titleLine2 ? (
             <>
               <br />
               {current.titleLine2}
             </>
-          )}{' '}
-          —{' '}
-          <em>
-            {current.italicText}
-          </em>
+          ) : null}{' '}
+          — <em>{current.italicText}</em>
         </h1>
 
         <p className="hero-sub">{current.description}</p>
@@ -182,7 +236,7 @@ const Hero = React.memo(function Hero({ onExploreClick, onEnquiryClick }) {
         </div>
       </div>
 
-      {/* ── Animated Scroll Down Line Indicator ── */}
+      {/* ── Animated Scroll Down Line Indicator (Desktop) ── */}
       <div
         className="hero-scroll-hint"
         onClick={onExploreClick}
@@ -192,39 +246,6 @@ const Hero = React.memo(function Hero({ onExploreClick, onEnquiryClick }) {
       >
         <span>Scroll</span>
         <div className="scroll-line" />
-      </div>
-
-      {/* ── Bottom Right Slider Controls (Arrows + Dots) ── */}
-      <div className="slide-controls">
-        <button
-          type="button"
-          className="slide-prev"
-          onClick={prevSlide}
-          aria-label="Previous slide"
-        >
-          <ChevronLeft size={18} />
-        </button>
-
-        <div className="slide-dots">
-          {slides.map((_, idx) => (
-            <button
-              key={idx}
-              type="button"
-              className={`slide-dot ${idx === currentSlide ? 'active' : ''}`}
-              onClick={() => setCurrentSlide(idx)}
-              aria-label={`Go to slide ${idx + 1}`}
-            />
-          ))}
-        </div>
-
-        <button
-          type="button"
-          className="slide-next"
-          onClick={nextSlide}
-          aria-label="Next slide"
-        >
-          <ChevronRight size={18} />
-        </button>
       </div>
     </section>
   );

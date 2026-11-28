@@ -856,6 +856,23 @@ export default function InteriorSection() {
           .lux-hero-backdrop {
             min-height: auto;
             padding: 2rem 1.5rem;
+            background-color: #16100d;
+          }
+          .lux-hero-img {
+            height: clamp(320px, 60vw, 440px);
+            bottom: auto;
+            object-position: center 45%;
+          }
+          .lux-hero-scrim {
+            height: clamp(320px, 60vw, 440px);
+            bottom: auto;
+            background: linear-gradient(
+              180deg,
+              rgba(20, 15, 12, 0.58) 0%,
+              rgba(20, 15, 12, 0.44) 45%,
+              rgba(22, 16, 13, 0.88) 84%,
+              #16100d 100%
+            );
           }
           .lux-pop-card {
             min-height: 220px;
