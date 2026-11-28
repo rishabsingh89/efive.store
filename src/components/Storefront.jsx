@@ -187,7 +187,7 @@ export default function Storefront() {
         <InteriorSection />
 
         {/* Category Selector Grid */}
-        <div id="categories-catalog">
+        <div id="categories-catalog" style={{ scrollMarginTop: '80px' }}>
           <CategoryGrid
             activeCategory={activeCategory}
             onCategorySelect={handleCategorySelect}
@@ -290,6 +290,7 @@ const styles = {
   },
   catalogSection: {
     padding: '2rem 0 5rem 0',
+    scrollMarginTop: '80px',
   },
   catalogHeader: {
     display: 'flex',

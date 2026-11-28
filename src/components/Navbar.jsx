@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { Search, ShoppingCart, Heart, User, Menu, X, Sparkles, Calculator } from 'lucide-react';
 import { useCart } from '../contexts/CartContext';
 import { getCategories } from '../data/products';
@@ -18,6 +18,7 @@ export default function Navbar({
   const [isScrolled, setIsScrolled] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
   const searchContainerRef = useRef(null);
   const userDropdownRef = useRef(null);
@@ -27,6 +28,8 @@ export default function Navbar({
   const { cartCount, wishlistItems, cartItems, updateQuantity, deleteItem } = useCart();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const useSolidNav = isScrolled || location.pathname !== '/';
 
   // Scroll detection for frosted glass navbar
   useEffect(() => {
@@ -140,8 +143,8 @@ export default function Navbar({
   return (
     <>
       <header
-        className={`luxury-navbar ${isScrolled ? 'luxury-navbar--scrolled' : ''}`}
-        style={isScrolled ? styles.navScrolled : styles.navTop}
+        className={`luxury-navbar ${useSolidNav ? 'luxury-navbar--scrolled' : ''}`}
+        style={useSolidNav ? styles.navScrolled : styles.navTop}
       >
         <div className="luxury-nav-container" style={styles.container}>
           {/* Brand Logo inside White Pill */}
@@ -156,6 +159,7 @@ export default function Navbar({
             <img
               src="/efivestudio.png"
               alt="Efive Studio"
+              className="luxury-logo-img"
               style={styles.logoImg}
               onError={(e) => {
                 // Fallback to /logo.jpg if efivestudio.png fails
@@ -246,9 +250,24 @@ export default function Navbar({
           </div>
 
           {/* Right Action Icons & CTA Button */}
-          <div style={styles.actionsGroup}>
+          <div className="luxury-actions-group" style={styles.actionsGroup}>
+            {/* Mobile Search Toggle Button */}
+            <button
+              className="luxury-icon-circle luxury-mobile-search-btn"
+              style={{ ...styles.iconCircle, display: 'none' }}
+              onClick={() => {
+                setIsMobileSearchOpen((prev) => !prev);
+                setIsMobileMenuOpen(false);
+              }}
+              title="Search"
+              aria-label="Search products"
+            >
+              <Search size={18} color="#e8d5a8" />
+            </button>
+
             {/* Wishlist */}
             <button
+              className="luxury-icon-circle"
               style={styles.iconCircle}
               onClick={() => handleNavClick('catalog')}
               title="Wishlist"
@@ -262,6 +281,7 @@ export default function Navbar({
 
             {/* Cart */}
             <button
+              className="luxury-icon-circle"
               style={styles.iconCircle}
               onClick={() => setIsCartOpen(true)}
               title="Shopping Bag"
@@ -276,6 +296,7 @@ export default function Navbar({
             {/* User Profile / Menu */}
             <div style={{ position: 'relative' }} ref={userDropdownRef}>
               <button
+                className="luxury-icon-circle"
                 style={styles.iconCircle}
                 onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
                 title="Account"
@@ -327,9 +348,12 @@ export default function Navbar({
               Start a Project
             </button>
 
-            {/* Hamburger Toggle (Mobile) */}
+            {/* Hamburger Toggle (Mobile & Tablet) */}
             <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              onClick={() => {
+                setIsMobileMenuOpen((prev) => !prev);
+                setIsMobileSearchOpen(false);
+              }}
               style={styles.hamburgerBtn}
               className="luxury-hamburger"
               aria-label="Toggle navigation menu"
@@ -338,6 +362,54 @@ export default function Navbar({
             </button>
           </div>
         </div>
+
+        {/* Mobile Expandable Search Drawer */}
+        {isMobileSearchOpen && (
+          <div style={styles.mobileSearchDrawer} className="luxury-mobile-search-drawer">
+            <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+              <Search
+                size={16}
+                style={{ ...styles.searchIcon, left: '0.9rem' }}
+                onClick={() => {
+                  if (onSearchSubmit) onSearchSubmit();
+                  setIsMobileSearchOpen(false);
+                }}
+              />
+              <input
+                type="text"
+                placeholder="Search luxury furniture, beds, decor..."
+                value={searchQuery}
+                onChange={(e) => onSearchChange && onSearchChange(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    if (onSearchSubmit) onSearchSubmit();
+                    setIsMobileSearchOpen(false);
+                  }
+                }}
+                style={{ ...styles.searchInput, paddingLeft: '2.5rem' }}
+                autoFocus
+                aria-label="Search products on mobile"
+              />
+            </div>
+            {searchQuery && suggestions.length > 0 && (
+              <div style={{ ...styles.dropdown, position: 'static', marginTop: '0.5rem' }}>
+                {suggestions.map((suggestion, index) => (
+                  <div
+                    key={index}
+                    style={styles.dropdownItem}
+                    onClick={() => {
+                      handleSuggestionClick(suggestion);
+                      setIsMobileSearchOpen(false);
+                    }}
+                  >
+                    <Search size={14} style={{ color: '#c8a96e', flexShrink: 0 }} />
+                    <span style={styles.dropdownText}>{suggestion.text}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Mobile Slide-down Menu */}
         {isMobileMenuOpen && (
@@ -621,6 +693,12 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'center',
   },
+  mobileSearchDrawer: {
+    padding: '0.75rem 1rem 1rem',
+    backgroundColor: 'rgba(18, 18, 18, 0.98)',
+    borderTop: '1px solid rgba(200, 169, 110, 0.2)',
+    borderBottom: '1px solid rgba(200, 169, 110, 0.3)',
+  },
   mobileMenu: {
     position: 'absolute',
     top: '100%',
@@ -633,6 +711,8 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     gap: '0.75rem',
+    maxHeight: 'calc(100vh - 68px)',
+    overflowY: 'auto',
   },
   mobileMenuItem: {
     background: 'none',

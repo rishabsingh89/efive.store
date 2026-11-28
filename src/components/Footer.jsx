@@ -166,7 +166,7 @@ export default function Footer() {
       <div style={styles.bottomBar}>
         <div className="container" style={styles.bottomContainer}>
           <p style={styles.copyright}>&copy; {new Date().getFullYear()} Efive Studio Home Decor. All rights reserved.</p>
-          <div style={styles.bottomLinks}>
+          <div style={styles.bottomLinks} className="footer-bottom-links">
             <FooterLink to="/help/privacy-policy" style={{...styles.bottomLink, textDecoration: 'none'}}>Privacy Policy</FooterLink>
             <FooterLink to="/help/terms-of-service" style={{...styles.bottomLink, textDecoration: 'none'}}>Terms of Service</FooterLink>
             <FooterLink to="/help/care-instructions" style={{...styles.bottomLink, textDecoration: 'none'}}>Care Instructions</FooterLink>
@@ -181,6 +181,12 @@ export default function Footer() {
           border-color: hsl(var(--primary-color)) !important;
           box-shadow: 0 4px 12px rgba(0,0,0,0.2);
         }
+        @media (max-width: 768px) {
+          .footer-bottom-links {
+            flex-wrap: wrap !important;
+            gap: 0.75rem 1.25rem !important;
+          }
+        }
       `}} />
     </footer>
   );
@@ -190,27 +196,28 @@ const styles = {
   footer: {
     backgroundColor: '#1E1D1B',
     color: '#E6E2DA',
-    paddingTop: '3rem',
-    marginTop: '5rem',
+    paddingTop: 'clamp(2rem, 4vw, 3rem)',
+    marginTop: 'clamp(2.5rem, 5vw, 5rem)',
     borderTop: '1px solid hsl(var(--border-color))',
     position: 'relative',
     overflow: 'hidden',
   },
   badgeSection: {
     borderBottom: '1px solid rgba(230, 226, 218, 0.1)',
-    paddingBottom: '2.5rem',
+    paddingBottom: '2rem',
   },
   badgeContainer: {
     display: 'flex',
     justifyContent: 'space-between',
     flexWrap: 'wrap',
-    gap: '2rem',
+    gap: '1.5rem',
   },
   badgeCard: {
     display: 'flex',
     alignItems: 'center',
     gap: '1rem',
-    flex: '1 1 300px',
+    flex: '1 1 240px',
+    minWidth: 0,
   },
   badgeIcon: {
     color: 'hsl(var(--primary-color))',
@@ -229,17 +236,18 @@ const styles = {
     lineHeight: 1.4,
   },
   mainContainer: {
-    paddingTop: '4rem',
-    paddingBottom: '4rem',
+    paddingTop: 'clamp(2.5rem, 5vw, 4rem)',
+    paddingBottom: 'clamp(2.5rem, 5vw, 4rem)',
   },
   grid: {
     display: 'flex',
     justifyContent: 'space-between',
     flexWrap: 'wrap',
-    gap: '3rem',
+    gap: 'clamp(2rem, 4vw, 3rem)',
   },
   brandCol: {
-    flex: '1 1 300px',
+    flex: '1 1 250px',
+    minWidth: 0,
   },
   footerLogo: {
     fontFamily: 'var(--font-heading)',
@@ -270,6 +278,7 @@ const styles = {
     display: 'flex',
     gap: '1rem',
     alignItems: 'center',
+    flexWrap: 'wrap',
   },
   iconLink: {
     display: 'flex',
@@ -285,21 +294,22 @@ const styles = {
     border: '1px solid rgba(230, 226, 218, 0.1)',
   },
   linksCol: {
-    flex: '1 1 180px',
+    flex: '1 1 150px',
+    minWidth: 0,
   },
   colTitle: {
     fontFamily: 'var(--font-heading)',
     fontSize: '1.1rem',
     fontWeight: 500,
     color: '#fff',
-    marginBottom: '1.5rem',
+    marginBottom: '1.25rem',
     letterSpacing: '0.02em',
   },
   linksList: {
     listStyle: 'none',
     display: 'flex',
     flexDirection: 'column',
-    gap: '0.8rem',
+    gap: '0.75rem',
   },
   linkItem: {
     fontSize: '0.85rem',
@@ -309,7 +319,8 @@ const styles = {
     textDecoration: 'none',
   },
   newsletterCol: {
-    flex: '1 1 300px',
+    flex: '1 1 250px',
+    minWidth: 0,
   },
   newsletterDesc: {
     fontSize: '0.9rem',

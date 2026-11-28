@@ -96,15 +96,15 @@ export default function ProductDetailsModal({ product, onClose }) {
         }}
       >
         {/* Sticky Top Navigation Bar */}
-        <div style={styles.topBar}>
-          <button onClick={handleClose} style={styles.backBtn} aria-label="Go back">
+        <div className="pdp-topbar" style={styles.topBar}>
+          <button onClick={handleClose} className="pdp-back-btn" style={styles.backBtn} aria-label="Go back">
             <ArrowLeft size={18} />
             <span>Back</span>
           </button>
           <div style={styles.topBarCenter}>
-            <span style={styles.topBarCategory}>{category.toUpperCase()}</span>
+            <span className="pdp-topbar-cat" style={styles.topBarCategory}>{category.toUpperCase()}</span>
           </div>
-          <button onClick={handleClose} style={styles.closeBtn} aria-label="Close">
+          <button onClick={handleClose} className="pdp-close-btn" style={styles.closeBtn} aria-label="Close">
             <X size={20} />
           </button>
         </div>
@@ -281,17 +281,17 @@ export default function ProductDetailsModal({ product, onClose }) {
               <p style={styles.description}>{description}</p>
 
               {/* Trust Indicators */}
-              <div style={styles.trustRow}>
-                <div style={styles.trustItem}>
-                  <Truck size={16} style={{ color: '#D4B483' }} />
+              <div className="pdp-trust-row" style={styles.trustRow}>
+                <div className="pdp-trust-item" style={styles.trustItem}>
+                  <Truck size={16} style={{ color: '#D4B483', flexShrink: 0 }} />
                   <span>Free Delivery</span>
                 </div>
-                <div style={styles.trustItem}>
-                  <Shield size={16} style={{ color: '#D4B483' }} />
+                <div className="pdp-trust-item" style={styles.trustItem}>
+                  <Shield size={16} style={{ color: '#D4B483', flexShrink: 0 }} />
                   <span>{specifications.warranty}</span>
                 </div>
-                <div style={styles.trustItem}>
-                  <RotateCcw size={16} style={{ color: '#D4B483' }} />
+                <div className="pdp-trust-item" style={styles.trustItem}>
+                  <RotateCcw size={16} style={{ color: '#D4B483', flexShrink: 0 }} />
                   <span>Easy Returns</span>
                 </div>
               </div>
@@ -523,7 +523,7 @@ export default function ProductDetailsModal({ product, onClose }) {
             padding: 1.25rem 1rem 3rem;
           }
           .pdp-image-showcase {
-            height: 460px;
+            height: 400px;
           }
           .pdp-3d-perspective {
             position: relative !important;
@@ -532,11 +532,39 @@ export default function ProductDetailsModal({ product, onClose }) {
         }
         
         @media (max-width: 576px) {
+          .pdp-topbar {
+            padding: 0.75rem 1rem !important;
+          }
+          .pdp-back-btn {
+            padding: 0.45rem 0.9rem !important;
+            font-size: 0.78rem !important;
+          }
+          .pdp-close-btn {
+            width: 36px !important;
+            height: 36px !important;
+          }
+          .pdp-topbar-cat {
+            max-width: 140px;
+            display: inline-block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0.35rem 0.75rem !important;
+            font-size: 0.68rem !important;
+          }
           .pdp-image-showcase {
-            height: 380px;
+            height: 280px;
           }
           .pdp-content-wrapper {
-            padding: 1rem 0.75rem 2.5rem;
+            padding: 0.85rem 0.75rem 2.5rem;
+          }
+          .pdp-color-bar-3d {
+            padding: 0.9rem 1rem !important;
+            gap: 0.6rem !important;
+          }
+          .pdp-trust-item {
+            flex: 1 1 100px !important;
+            font-size: 0.75rem !important;
           }
         }
       `}</style>
@@ -677,8 +705,9 @@ const styles = {
   colorPreviewBar: {
     display: 'flex',
     alignItems: 'center',
-    gap: '1rem',
-    padding: '1.25rem 1.5rem',
+    flexWrap: 'wrap',
+    gap: '0.75rem 1rem',
+    padding: '1.15rem 1.25rem',
     borderTop: '1px solid rgba(212, 180, 131,0.15)',
     backgroundColor: 'rgba(255,255,255,0.85)',
   },
@@ -690,7 +719,8 @@ const styles = {
   },
   colorDots: {
     display: 'flex',
-    gap: '0.75rem',
+    flexWrap: 'wrap',
+    gap: '0.65rem',
   },
   colorDot: {
     width: '34px',
@@ -725,7 +755,7 @@ const styles = {
   },
   title: {
     fontFamily: 'var(--font-heading)',
-    fontSize: '2.5rem',
+    fontSize: 'clamp(1.6rem, 4vw, 2.5rem)',
     fontWeight: 700,
     color: '#0f172a',
     lineHeight: 1.15,

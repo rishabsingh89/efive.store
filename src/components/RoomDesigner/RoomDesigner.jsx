@@ -203,7 +203,7 @@ function DesignerContent({ initialBhkId, onClose }) {
   // View: No BHK Selected -> Show BHK selection screen (only if not opened as modal)
   if (!state.selectedBHK && !initialBhkId) {
     return (
-      <div style={styles.container}>
+      <div className="rd-page-with-nav" style={styles.container}>
         <Navbar />
         <BHKSelector />
       </div>
@@ -222,17 +222,21 @@ function DesignerContent({ initialBhkId, onClose }) {
   }, 0);
 
   return (
-    <div style={isModal ? styles.modalOverlay : { 
-      ...styles.workspace, 
-      height: isMobile ? '115vh' : '100vh',
-      overflow: isMobile ? 'visible' : 'hidden'
-    }}>
+    <div
+      className={isModal ? '' : 'rd-page-with-nav'}
+      style={isModal ? styles.modalOverlay : { 
+        ...styles.workspace, 
+        height: isMobile ? 'auto' : '100vh',
+        minHeight: isMobile ? '100vh' : 'auto',
+        overflow: isMobile ? 'visible' : 'hidden'
+      }}
+    >
       <div style={isModal ? styles.modalContent : { display: 'flex', flexDirection: 'column', height: '100%' }}>
         
         {!isModal && <Navbar />}
         
         {/* Premium Action Bar */}
-        <div style={styles.actionBar}>
+        <div className="rd-action-bar" style={styles.actionBar}>
           {/* Left back action */}
           {isModal ? (
             <button onClick={onClose} style={styles.backBtn} className="rd-panel-back">
@@ -307,7 +311,7 @@ function DesignerContent({ initialBhkId, onClose }) {
             <LeftSidebar onOpenProductModal={setProductModalItem} />
           )}
           
-          <div style={styles.canvasArea}>
+          <div className="rd-canvas-area" style={styles.canvasArea}>
             {!state.wizardMode && <RoomCustomization />}
             <RoomCanvas 
               wizardMode={state.wizardMode} 
@@ -317,7 +321,7 @@ function DesignerContent({ initialBhkId, onClose }) {
             
             {/* Sliding Summary Drawer Overlay */}
             {isSummaryOpen && (
-              <div style={styles.summaryOverlay}>
+              <div className="rd-summary-overlay" style={styles.summaryOverlay}>
                 <DesignSummary onClose={() => setIsSummaryOpen(false)} />
               </div>
             )}
@@ -325,11 +329,13 @@ function DesignerContent({ initialBhkId, onClose }) {
 
           {/* Right item details pane when an item is selected */}
           {activeItem && (
-            <ItemOptionsPanel 
-              activeItem={activeItem} 
-              dispatch={dispatch} 
-              onClose={() => dispatch({ type: 'SELECT_FURNITURE', payload: null })} 
-            />
+            <div className="rd-right-sidebar-wrap" style={{ display: 'flex', height: '100%' }}>
+              <ItemOptionsPanel 
+                activeItem={activeItem} 
+                dispatch={dispatch} 
+                onClose={() => dispatch({ type: 'SELECT_FURNITURE', payload: null })} 
+              />
+            </div>
           )}
         </div>
 

@@ -68,7 +68,7 @@ const ProductCard = React.memo(function ProductCard({ product, onQuickView }) {
         onClick={() => onQuickView(product)}
       >
         {displayDiscountBadge && (
-          <span style={styles.discountBadge}>-{discountPercent}%</span>
+          <span className="product-discount-badge" style={styles.discountBadge}>-{discountPercent}%</span>
         )}
 
         {(product.isOutOfStock || product.isSoldOut) && (
@@ -178,7 +178,7 @@ const ProductCard = React.memo(function ProductCard({ product, onQuickView }) {
         </div>
 
         {/* Price + Actions button */}
-        <div className="product-bottom-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto', paddingTop: '0.5rem' }}>
+        <div className="product-bottom-row">
           <div className="product-price-container">
             <span className="product-price">₹{displayPrice.toLocaleString('en-IN')}</span>
             {displayOriginalPrice && (
@@ -186,26 +186,33 @@ const ProductCard = React.memo(function ProductCard({ product, onQuickView }) {
             )}
           </div>
 
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+          <div className="product-actions-group">
             {quantityInCart > 0 ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', backgroundColor: '#f5f5f5', borderRadius: '20px', padding: '0.2rem 0.5rem', border: '1px solid #ddd' }}>
-                <button onClick={(e) => { e.stopPropagation(); removeFromCart(id); }} style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: '0.2rem' }}>
-                  <Minus size={14} />
+              <div className="product-qty-pill">
+                <button
+                  onClick={(e) => { e.stopPropagation(); removeFromCart(id); }}
+                  className="product-qty-btn"
+                  aria-label="Remove one"
+                >
+                  <Minus size={13} />
                 </button>
-                <span style={{ fontSize: '0.9rem', fontWeight: 'bold' }}>{quantityInCart}</span>
-                <button onClick={(e) => { e.stopPropagation(); addToCart(product); }} style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: '0.2rem' }}>
-                  <Plus size={14} />
+                <span className="product-qty-val">{quantityInCart}</span>
+                <button
+                  onClick={(e) => { e.stopPropagation(); addToCart(product); }}
+                  className="product-qty-btn"
+                  aria-label="Add one"
+                >
+                  <Plus size={13} />
                 </button>
               </div>
             ) : (
               <button
                 onClick={(e) => { e.stopPropagation(); addToCart(product); }}
-                style={{
-                  width: '38px', height: '38px', borderRadius: '50%', backgroundColor: '#f0f0f0', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s'
-                }}
+                className="product-cart-btn"
                 title="Add to Cart"
+                aria-label={`Add ${name} to cart`}
               >
-                <ShoppingCart size={18} color="#2C2B29" />
+                <ShoppingCart size={16} color="#2C2B29" />
               </button>
             )}
             
@@ -214,9 +221,8 @@ const ProductCard = React.memo(function ProductCard({ product, onQuickView }) {
               className="product-wa-btn"
               title="Connect on WhatsApp"
               aria-label={`Connect on WhatsApp for ${name}`}
-              style={{ width: '38px', height: '38px', borderRadius: '50%', backgroundColor: '#25D366', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}
             >
-              <WhatsAppIcon className="wa-icon" size={18} />
+              <WhatsAppIcon className="wa-icon" size={16} />
             </button>
           </div>
         </div>

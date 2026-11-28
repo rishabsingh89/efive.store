@@ -827,7 +827,25 @@ export default function InteriorSection() {
           }
           .lux-contact-banner {
             padding: 1.2rem 2rem;
-            min-width: 300px;
+            min-width: 280px;
+          }
+          .lux-pop-card {
+            min-height: 240px;
+            height: auto;
+          }
+        }
+
+        @media (max-width: 1024px) {
+          .lux-cards-row {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.25rem;
+          }
+          .lux-cards-row .lux-pop-card:last-child:nth-child(odd) {
+            grid-column: span 2;
+          }
+          .lux-trust-item-title,
+          .lux-trust-item-desc {
+            white-space: normal;
           }
         }
 
@@ -839,12 +857,9 @@ export default function InteriorSection() {
             min-height: auto;
             padding: 2rem 1.5rem;
           }
-          .lux-cards-row {
-            grid-template-columns: 1fr;
-            gap: 1.25rem;
-          }
           .lux-pop-card {
-            height: 220px;
+            min-height: 220px;
+            height: auto;
           }
           .lux-bottom-bar {
             flex-direction: column;
@@ -862,6 +877,7 @@ export default function InteriorSection() {
           }
           .lux-contact-banner {
             width: 100%;
+            min-width: 0;
             border-radius: 0;
             padding: 1.5rem;
             justify-content: flex-start;
@@ -871,12 +887,30 @@ export default function InteriorSection() {
           }
         }
 
+        @media (max-width: 768px) {
+          .lux-cards-row {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+          }
+          .lux-cards-row .lux-pop-card:last-child:nth-child(odd) {
+            grid-column: span 1;
+          }
+        }
+
         @media (max-width: 640px) {
           .lux-hero-backdrop {
-            padding: 1.5rem 1.25rem;
+            padding: 1.5rem 1.15rem;
           }
           .lux-hero-heading {
-            font-size: 2.2rem;
+            font-size: clamp(1.85rem, 8vw, 2.3rem);
+          }
+          .lux-hero-actions {
+            gap: 0.75rem;
+          }
+          .lux-btn-explore,
+          .lux-btn-story {
+            padding: 9px 18px;
+            font-size: 0.82rem;
           }
           .lux-trust-list {
             display: grid;

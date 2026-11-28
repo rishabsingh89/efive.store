@@ -11,7 +11,7 @@ export default function CategorySection({ categoryId, onClose, onQuickView }) {
   const [allCategories, setAllCategories] = useState(() => getCategories());
   const category = allCategories.find((c) => c.id === categoryId);
   const [allProducts, setAllProducts] = useState(() => getProducts());
-  
+
   useEffect(() => {
     const handleCatUpdate = (e) => {
       if (e?.detail?.categories) setAllCategories(e.detail.categories);
@@ -83,6 +83,7 @@ export default function CategorySection({ categoryId, onClose, onQuickView }) {
 
       {/* Scrollable Content Panel */}
       <div
+        className="cat-sec-panel"
         style={{
           ...styles.contentPanel,
           transform: isContentVisible ? 'translateY(0)' : 'translateY(40px)',
@@ -90,24 +91,24 @@ export default function CategorySection({ categoryId, onClose, onQuickView }) {
         }}
       >
         {/* Header Section */}
-        <div style={styles.header}>
+        <div className="cat-sec-header" style={styles.header}>
           <div style={styles.headerLeft}>
             <button onClick={handleClose} className="premium-back-btn" aria-label="Go back">
-              <ArrowLeft size={20} />
-              <span>Back</span>
+              <ArrowLeft size={18} />
+              <span className="cat-sec-back-label">Back</span>
             </button>
           </div>
 
           <div style={styles.headerCenter}>
-            <div style={styles.categoryBadge}>
-              <Sparkles size={14} style={{ color: '#D4B483' }} />
-              <span>{category.name}</span>
+            <div className="cat-sec-badge" style={styles.categoryBadge}>
+              <Sparkles size={14} style={{ color: '#D4B483', flexShrink: 0 }} />
+              <span className="cat-sec-badge-text">{category.name}</span>
             </div>
           </div>
 
           <div style={styles.headerRight}>
             <button onClick={handleClose} style={styles.closeBtn} aria-label="Close">
-              <X size={22} />
+              <X size={20} />
             </button>
           </div>
         </div>
@@ -207,12 +208,12 @@ export default function CategorySection({ categoryId, onClose, onQuickView }) {
 
         .premium-hero-title {
           font-family: var(--font-heading);
-          font-size: 3.5rem;
+          font-size: clamp(1.9rem, 5vw, 3.5rem);
           font-weight: 700;
           background: linear-gradient(135deg, #ffffff 0%, #D4B483 100%);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
-          margin-bottom: 1.25rem;
+          margin-bottom: 1rem;
           letter-spacing: -0.02em;
           line-height: 1.15;
           text-shadow: 0 4px 24px rgba(212, 180, 131, 0.2);
@@ -220,13 +221,44 @@ export default function CategorySection({ categoryId, onClose, onQuickView }) {
         
         .premium-hero-subtitle {
           font-family: var(--font-body);
-          font-size: 1.1rem;
+          font-size: clamp(0.92rem, 2vw, 1.1rem);
           color: rgba(255, 255, 255, 0.85);
-          line-height: 1.8;
+          line-height: 1.7;
           font-weight: 400;
-          max-width: 85%;
+          max-width: min(85%, 640px);
           margin: 0 auto 1.5rem auto;
           text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        @media (max-width: 768px) {
+          .cat-sec-panel {
+            padding: 0 0.85rem !important;
+          }
+          .cat-sec-header {
+            margin-left: -0.85rem !important;
+            margin-right: -0.85rem !important;
+            padding: 0.9rem 0.85rem !important;
+            gap: 0.5rem;
+          }
+          .cat-sec-badge {
+            padding: 0.35rem 0.75rem !important;
+            max-width: 170px;
+          }
+          .cat-sec-badge-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 0.78rem;
+          }
+          .premium-back-btn {
+            padding: 0.45rem 0.8rem !important;
+            font-size: 0.8rem !important;
+          }
+        }
+        @media (max-width: 420px) {
+          .cat-sec-back-label {
+            display: none;
+          }
         }
       `}</style>
     </div>

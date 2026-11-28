@@ -51,7 +51,7 @@ const CategoryGrid = React.memo(function CategoryGrid({ activeCategory, onCatego
                 className={`category-card ${isActive ? 'active' : ''}`}
               >
                 {/* Image Container */}
-                <div style={styles.imageContainer}>
+                <div className="category-img-box" style={styles.imageContainer}>
                   <img
                     src={cat.image}
                     alt={cat.name}
@@ -88,14 +88,14 @@ export default CategoryGrid;
 
 const styles = {
   section: {
-    padding: '3rem 0',
+    padding: 'clamp(2rem, 4vw, 3rem) 0',
     backgroundColor: 'transparent', // Match the lighter green from index.css by inheriting
   },
   header: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
-    marginBottom: '2rem',
+    marginBottom: 'clamp(1.25rem, 3vw, 2rem)',
     borderBottom: '1px solid rgba(212, 180, 131, 0.25)',
     paddingBottom: '1rem',
     flexWrap: 'wrap',
@@ -106,7 +106,7 @@ const styles = {
   },
   title: {
     fontFamily: 'var(--font-heading)',
-    fontSize: '2rem',
+    fontSize: 'clamp(1.5rem, 3.5vw, 2rem)',
     fontWeight: 600,
     color: '#2F3E34',
     marginBottom: '0.25rem',

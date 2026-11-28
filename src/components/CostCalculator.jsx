@@ -148,7 +148,7 @@ export default function CostCalculator() {
 
       {/* ── View Step 1: Category Selection (Select Your Space Type - Image 2) ── */}
       {viewStep === 1 ? (
-        <div style={styles.categoryStepContainer}>
+        <div className="calc-step-container" style={styles.categoryStepContainer}>
           <button onClick={() => navigate('/')} style={styles.backBtnPill} className="calc-back-pill">
             <ChevronLeft size={16} />
             <span>Back to Store</span>
@@ -167,7 +167,7 @@ export default function CostCalculator() {
             </p>
           </header>
 
-          <div className="calc-cat-large-grid" style={{ maxWidth: '1240px', margin: '2rem auto 0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2rem' }}>
+          <div className="calc-cat-large-grid">
             {CATEGORIES.map((cat) => {
               const Icon = ICON_MAP[cat.icon];
               return (
@@ -176,29 +176,18 @@ export default function CostCalculator() {
                   onClick={() => switchCategory(cat.id)}
                   style={{
                     backgroundImage: `linear-gradient(to top, rgba(12,12,12,0.92) 0%, rgba(15,15,15,0.48) 50%, rgba(15,15,15,0.06) 100%), url("${cat.image}")`,
-                    minHeight: '440px',
-                    borderRadius: '24px',
                     border: '1px solid rgba(255,255,255,0.15)',
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
-                    cursor: 'pointer',
-                    padding: '2.25rem 2rem',
-                    display: 'flex',
-                    alignItems: 'flex-end',
-                    textAlign: 'left',
-                    boxShadow: '0 16px 36px rgba(0,0,0,0.12)',
-                    transition: 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
                   }}
                   className="calc-cat-large"
                 >
                   <div style={styles.catCardContent}>
                     <div style={styles.catCardIconWrapper} className="calc-cat-icon-wrapper">
-                      <Icon size={26} color="#FFFFFF" strokeWidth={2} />
+                      <Icon size={26} color="#FFFFFF" strokeWidth={2} className="calc-cat-icon" />
                     </div>
-                    <h3 style={{ fontSize: '1.65rem', fontWeight: 700, color: '#fff', marginBottom: '0.4rem', fontFamily: 'var(--font-heading)' }}>
+                    <h3 className="calc-cat-title-large">
                       {cat.label}
                     </h3>
-                    <p style={{ fontSize: '0.92rem', color: 'rgba(255,255,255,0.85)', margin: 0, lineHeight: 1.45 }}>
+                    <p className="calc-cat-desc-large">
                       {cat.description}
                     </p>
                   </div>
@@ -208,7 +197,7 @@ export default function CostCalculator() {
           </div>
         </div>
       ) : activeCat === 'office' ? (
-        <div style={{ padding: '2rem' }}>
+        <div className="calc-office-container" style={{ padding: 'clamp(1rem, 3vw, 2rem)' }}>
           <button onClick={() => { setViewStep(1); window.scrollTo({ top: 0, behavior: 'smooth' }); }} style={styles.backBtnPill} className="calc-back-pill">
             <ChevronLeft size={16} />
             <span>Back to Categories</span>
@@ -227,8 +216,8 @@ export default function CostCalculator() {
             <div style={styles.heroOverlay} />
 
             {/* ── Top Bar / Navbar (Image 1 Navbar with Home/About removed as requested) ── */}
-            <header style={styles.topNavbar}>
-              <div style={styles.navContainer}>
+            <header className="calc-top-nav" style={styles.topNavbar}>
+              <div className="calc-nav-container" style={styles.navContainer}>
                 {/* Brand Logo on Left */}
                 <div style={styles.brandLogo} onClick={() => navigate('/')}>
                   <div style={styles.brandLogoIconBox}>
@@ -236,7 +225,7 @@ export default function CostCalculator() {
                   </div>
                   <div>
                     <div style={styles.brandLogoTitle}>DreamSpace</div>
-                    <div style={styles.brandLogoSubtitle}>Interior Solutions</div>
+                    <div className="calc-brand-sub" style={styles.brandLogoSubtitle}>Interior Solutions</div>
                   </div>
                 </div>
 
@@ -255,6 +244,7 @@ export default function CostCalculator() {
 
                   <button
                     onClick={() => setIsRoomDesignerOpen(true)}
+                    className="calc-nav-getstarted"
                     style={styles.navGetStartedBtn}
                   >
                     <span>Get Started</span>
@@ -265,10 +255,10 @@ export default function CostCalculator() {
             </header>
 
             {/* ── Main Hero Content Area ── */}
-            <div style={styles.heroContentContainer}>
+            <div className="hero-content-responsive calc-hero-content" style={styles.heroContentContainer}>
               
               {/* LEFT COLUMN: Headings, Badges, Configuration Card & Feature Bar */}
-              <div style={styles.heroLeftCol}>
+              <div className="calc-hero-left" style={styles.heroLeftCol}>
                 
                 {/* Back to Categories Button */}
                 <button
@@ -384,7 +374,7 @@ export default function CostCalculator() {
               </div>
 
               {/* RIGHT COLUMN: Script Calligraphy & Pebble Badge */}
-              <div style={styles.heroRightCol}>
+              <div className="hero-right-col-responsive" style={styles.heroRightCol}>
                 
                 {/* "Beautiful Spaces Within Your Budget" Handwritten Script with Arrow */}
                 <div style={styles.scriptAccentWrapper}>
