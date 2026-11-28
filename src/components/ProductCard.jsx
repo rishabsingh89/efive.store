@@ -60,7 +60,7 @@ const ProductCard = React.memo(function ProductCard({ product, onQuickView }) {
   };
 
   return (
-    <div className="product-card-enhanced">
+    <div className="product-card-enhanced" style={{ height: '100%', display: 'flex', flexDirection: 'column', flex: '1 1 auto' }}>
       {/* Product Image Section */}
       <div 
         className={`product-image-container ${category === 'decor' ? 'decor-img-container' : ''} ${category === 'shelves' ? 'shelves-img-container' : ''} ${category === 'beds' || category === 'bed' ? 'beds-img-container' : ''}`}

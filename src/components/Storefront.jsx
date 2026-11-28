@@ -2,11 +2,13 @@ import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom';
 import Navbar from './Navbar';
 import Hero from './Hero';
+import StatsStrip from './StatsStrip';
 import CategoryGrid from './CategoryGrid';
 import InteriorSection from './InteriorSection';
 import CategorySection from './CategorySection';
 import ProductCard from './ProductCard';
 import ProductDetailsModal from './ProductDetailsModal';
+import ContactUsModal from './ContactUsModal';
 import Footer from './Footer';
 import WhyChooseUs from './WhyChooseUs';
 import { getProducts } from '../data/products';
@@ -16,6 +18,7 @@ import '../App.css';
 
 export default function Storefront() {
   const [products, setProducts] = useState(() => getProducts());
+  const [isEnquiryModalOpen, setIsEnquiryModalOpen] = useState(false);
 
   useEffect(() => {
     const handleProductsUpdate = (e) => {
@@ -168,23 +171,31 @@ export default function Storefront() {
           onSearchChange={setSearchQuery}
           onSearchSubmit={scrollToCatalog}
           products={products}
+          onEnquiryClick={() => setIsEnquiryModalOpen(true)}
         />
 
-        {/* Hero Banner */}
-        <Hero onExploreClick={scrollToCatalog} />
+        {/* Fullscreen Editorial Hero Slider matching Video */}
+        <Hero
+          onExploreClick={scrollToCatalog}
+          onEnquiryClick={() => setIsEnquiryModalOpen(true)}
+        />
 
+        {/* Stats Strip & Marquee Strip matching Video */}
+        <StatsStrip />
 
         {/* Luxury Interior Solutions */}
         <InteriorSection />
 
         {/* Category Selector Grid */}
-        <CategoryGrid
-          activeCategory={activeCategory}
-          onCategorySelect={handleCategorySelect}
-        />
+        <div id="categories-catalog">
+          <CategoryGrid
+            activeCategory={activeCategory}
+            onCategorySelect={handleCategorySelect}
+          />
+        </div>
 
         {/* Store Catalog */}
-        <main style={styles.catalogSection}>
+        <main id="catalog" style={styles.catalogSection}>
           <div className="container">
             {/* Section header */}
             <div style={styles.catalogHeader}>
@@ -257,6 +268,12 @@ export default function Storefront() {
             onClose={() => handleProductQuickView(null)}
           />
         )}
+
+        {/* Video-style Enquiry Modal */}
+        <ContactUsModal
+          isOpen={isEnquiryModalOpen}
+          onClose={() => setIsEnquiryModalOpen(false)}
+        />
       </div>
 
       {/* Footer */}

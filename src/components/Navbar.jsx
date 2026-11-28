@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Search, Sparkles, ShoppingCart, Heart, User } from 'lucide-react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { Search, ShoppingCart, Heart, User, Menu, X, Sparkles, Calculator } from 'lucide-react';
 import { useCart } from '../contexts/CartContext';
 import { getCategories } from '../data/products';
 import ContactUsModal from './ContactUsModal';
@@ -8,8 +8,16 @@ import CartDrawer from './CartDrawer';
 
 const EMPTY_PRODUCTS = [];
 
-export default function Navbar({ searchQuery = '', onSearchChange, onSearchSubmit, products = EMPTY_PRODUCTS }) {
+export default function Navbar({
+  searchQuery = '',
+  onSearchChange,
+  onSearchSubmit,
+  products = EMPTY_PRODUCTS,
+  onEnquiryClick,
+}) {
+  const [isScrolled, setIsScrolled] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
   const searchContainerRef = useRef(null);
   const userDropdownRef = useRef(null);
@@ -18,6 +26,21 @@ export default function Navbar({ searchQuery = '', onSearchChange, onSearchSubmi
   const [isCartOpen, setIsCartOpen] = useState(false);
   const { cartCount, wishlistItems, cartItems, updateQuantity, deleteItem } = useCart();
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  // Scroll detection for frosted glass navbar
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 40) {
+        setIsScrolled(true);
+      } else {
+        setIsScrolled(false);
+      }
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // Generate suggestions based on search query
   useEffect(() => {
@@ -56,11 +79,10 @@ export default function Navbar({ searchQuery = '', onSearchChange, onSearchSubmi
       }
     });
 
-    // Limit to top 6 suggestions to keep the dropdown manageable
     setSuggestions(newSuggestions.slice(0, 6));
   }, [searchQuery, products]);
 
-  // Handle clicking outside the search container and user dropdown to close them
+  // Handle clicking outside the search container and user dropdown
   useEffect(() => {
     function handleClickOutside(event) {
       if (searchContainerRef.current && !searchContainerRef.current.contains(event.target)) {
@@ -80,231 +102,381 @@ export default function Navbar({ searchQuery = '', onSearchChange, onSearchSubmi
     setIsSearchFocused(false);
     
     if (suggestion.type === 'product' && suggestion.product) {
-      // Direct navigation to product modal
       setSearchParams(prev => {
         prev.set('product', suggestion.product.id);
         return prev;
       });
-      // Optionally clear search query since we opened the product directly
-      onSearchChange(''); 
+      if (onSearchChange) onSearchChange(''); 
     } else {
-      // Category suggestion click
-      onSearchChange(suggestion.text);
+      if (onSearchChange) onSearchChange(suggestion.text);
       if (onSearchSubmit) {
-        // Small delay to ensure state update before submit
         setTimeout(() => onSearchSubmit(), 0);
       }
     }
   };
 
+  const handleNavClick = (targetId) => {
+    setIsMobileMenuOpen(false);
+    if (targetId.startsWith('/')) {
+      navigate(targetId);
+      return;
+    }
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      navigate(`/#${targetId}`);
+    }
+  };
+
+  const openEnquiry = () => {
+    if (onEnquiryClick) {
+      onEnquiryClick();
+    } else {
+      setIsContactModalOpen(true);
+    }
+  };
+
   return (
     <>
-    <nav style={styles.nav}>
-      {/* Removed the generic .container class so the navbar stretches full width, putting logo on the left edge */}
-      <div className="navbar-container" style={styles.container}>
-        {/* Logo */}
-        <div style={styles.logoContainer} onClick={() => window.location.href = '/'}>
-          <img src="/logo.jpg" alt="Efive Studio" style={styles.logoImage} loading="lazy" decoding="async" />
-        </div>
+      <header
+        className={`luxury-navbar ${isScrolled ? 'luxury-navbar--scrolled' : ''}`}
+        style={isScrolled ? styles.navScrolled : styles.navTop}
+      >
+        <div className="luxury-nav-container" style={styles.container}>
+          {/* Brand Logo inside White Pill */}
+          <div
+            className="luxury-logo-wrapper"
+            style={styles.logoWrapper}
+            onClick={() => navigate('/')}
+            role="button"
+            tabIndex={0}
+            aria-label="Efive Studio Home"
+          >
+            <img
+              src="/efivestudio.png"
+              alt="Efive Studio"
+              style={styles.logoImg}
+              onError={(e) => {
+                // Fallback to /logo.jpg if efivestudio.png fails
+                e.currentTarget.src = '/logo.jpg';
+              }}
+            />
+          </div>
 
-        {/* Tagline */}
-        <div style={styles.navTagline} className="nav-tagline-desktop">
-          We Curate Spaces,&nbsp;
-          <span style={styles.navTaglineItalic}>Not Just Furniture.</span>
-        </div>
+          {/* Center Editorial Nav Links (Desktop) */}
+          <nav className="luxury-nav-links" style={styles.navLinks}>
+            <button
+              onClick={() => handleNavClick('catalog')}
+              style={styles.navLinkBtn}
+              className="luxury-nav-link"
+            >
+              Collection
+            </button>
+            <button
+              onClick={() => handleNavClick('/room-designer')}
+              style={styles.navLinkBtn}
+              className="luxury-nav-link"
+            >
+              Room Designer
+            </button>
+            <button
+              onClick={() => handleNavClick('/calculate-cost')}
+              style={styles.navLinkBtn}
+              className="luxury-nav-link"
+            >
+              Cost Estimator
+            </button>
+            <button
+              onClick={() => handleNavClick('about')}
+              style={styles.navLinkBtn}
+              className="luxury-nav-link"
+            >
+              About
+            </button>
+          </nav>
 
-        {/* Search Bar */}
-        <div className="navbar-search" style={styles.searchContainer} ref={searchContainerRef}>
-          <Search
-            size={18}
-            style={{ ...styles.searchIcon, pointerEvents: 'auto', cursor: 'pointer' }}
-            onClick={() => {
-              if (onSearchSubmit) onSearchSubmit();
-              setIsSearchFocused(false);
-            }}
-          />
-          <input
-            type="text"
-            placeholder="Search luxury furniture, rugs, decor..."
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            onFocus={() => setIsSearchFocused(true)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
+          {/* Search Bar (Desktop & Tablet) */}
+          <div
+            className="luxury-search-box"
+            style={styles.searchContainer}
+            ref={searchContainerRef}
+          >
+            <Search
+              size={16}
+              style={styles.searchIcon}
+              onClick={() => {
                 if (onSearchSubmit) onSearchSubmit();
                 setIsSearchFocused(false);
-              }
-            }}
-            style={styles.searchInput}
-            aria-label="Search products"
-          />
+              }}
+            />
+            <input
+              type="text"
+              placeholder="Search luxury furniture, beds, decor..."
+              value={searchQuery}
+              onChange={(e) => onSearchChange && onSearchChange(e.target.value)}
+              onFocus={() => setIsSearchFocused(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  if (onSearchSubmit) onSearchSubmit();
+                  setIsSearchFocused(false);
+                }
+              }}
+              style={styles.searchInput}
+              aria-label="Search products"
+            />
 
-          {/* Autocomplete Dropdown */}
-          {isSearchFocused && searchQuery && suggestions.length > 0 && (
-            <div style={styles.dropdown}>
-              {suggestions.map((suggestion, index) => (
-                <div
-                  key={index}
-                  style={styles.dropdownItem}
-                  onClick={() => handleSuggestionClick(suggestion)}
-                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(212, 180, 131, 0.08)'}
-                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-                >
-                  <Search size={14} style={styles.dropdownIcon} />
-                  <span style={styles.dropdownText}>{suggestion.text}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Navigation Actions */}
-        <div style={styles.actions}>
-          {/* Wishlist Icon */}
-          <div style={styles.iconContainer} title="Wishlist">
-            <Heart size={20} style={{ color: 'hsl(var(--text-color))' }} />
-            {wishlistItems.length > 0 && (
-              <span style={styles.badge}>{wishlistItems.length}</span>
-            )}
-          </div>
-
-          {/* Cart Icon */}
-          <div 
-            style={styles.iconContainer} 
-            title="Cart"
-            onClick={() => setIsCartOpen(true)}
-          >
-            <ShoppingCart size={20} style={{ color: 'hsl(var(--text-color))' }} />
-            <span style={styles.badge}>{cartCount}</span>
-          </div>
-
-          {/* User Icon & Dropdown */}
-          <div 
-            style={styles.iconContainer} 
-            title="User Profile"
-            ref={userDropdownRef}
-            onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
-          >
-            <User size={20} style={{ color: 'hsl(var(--text-color))' }} />
-            {isUserDropdownOpen && (
-              <div style={styles.userDropdown}>
-                <div style={styles.userDropdownHeader}>Hello! User</div>
-                <div 
-                  style={styles.userDropdownItem}
-                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(212, 180, 131, 0.08)'}
-                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-                >
-                  Login
-                </div>
-                <div 
-                  style={styles.userDropdownItem}
-                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(212, 180, 131, 0.08)'}
-                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-                  onClick={() => {
-                    setIsContactModalOpen(true);
-                    setIsUserDropdownOpen(false);
-                  }}
-                >
-                  Contact Us
-                </div>
+            {/* Autocomplete Dropdown */}
+            {isSearchFocused && searchQuery && suggestions.length > 0 && (
+              <div style={styles.dropdown}>
+                {suggestions.map((suggestion, index) => (
+                  <div
+                    key={index}
+                    style={styles.dropdownItem}
+                    onClick={() => handleSuggestionClick(suggestion)}
+                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(200, 169, 110, 0.08)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                  >
+                    <Search size={14} style={{ color: '#c8a96e', flexShrink: 0 }} />
+                    <span style={styles.dropdownText}>{suggestion.text}</span>
+                  </div>
+                ))}
               </div>
             )}
           </div>
+
+          {/* Right Action Icons & CTA Button */}
+          <div style={styles.actionsGroup}>
+            {/* Wishlist */}
+            <button
+              style={styles.iconCircle}
+              onClick={() => handleNavClick('catalog')}
+              title="Wishlist"
+              aria-label="Wishlist"
+            >
+              <Heart size={18} color="#e8d5a8" />
+              {wishlistItems.length > 0 && (
+                <span style={styles.badge}>{wishlistItems.length}</span>
+              )}
+            </button>
+
+            {/* Cart */}
+            <button
+              style={styles.iconCircle}
+              onClick={() => setIsCartOpen(true)}
+              title="Shopping Bag"
+              aria-label="Shopping Bag"
+            >
+              <ShoppingCart size={18} color="#e8d5a8" />
+              {cartCount > 0 && (
+                <span style={styles.badge}>{cartCount}</span>
+              )}
+            </button>
+
+            {/* User Profile / Menu */}
+            <div style={{ position: 'relative' }} ref={userDropdownRef}>
+              <button
+                style={styles.iconCircle}
+                onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
+                title="Account"
+                aria-label="Account"
+              >
+                <User size={18} color="#e8d5a8" />
+              </button>
+
+              {isUserDropdownOpen && (
+                <div style={styles.userDropdown}>
+                  <div style={styles.userDropdownHeader}>Efive Client Services</div>
+                  <div
+                    style={styles.userDropdownItem}
+                    onClick={() => {
+                      setIsUserDropdownOpen(false);
+                      openEnquiry();
+                    }}
+                  >
+                    Submit Project Enquiry
+                  </div>
+                  <div
+                    style={styles.userDropdownItem}
+                    onClick={() => {
+                      setIsUserDropdownOpen(false);
+                      navigate('/room-designer');
+                    }}
+                  >
+                    Launch 3D Room Designer
+                  </div>
+                  <div
+                    style={styles.userDropdownItem}
+                    onClick={() => {
+                      setIsUserDropdownOpen(false);
+                      navigate('/calculate-cost');
+                    }}
+                  >
+                    Estimate Renovation Cost
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Video-style Gold "START A PROJECT" CTA button */}
+            <button
+              onClick={openEnquiry}
+              style={styles.ctaButton}
+              className="luxury-nav-cta"
+            >
+              Start a Project
+            </button>
+
+            {/* Hamburger Toggle (Mobile) */}
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              style={styles.hamburgerBtn}
+              className="luxury-hamburger"
+              aria-label="Toggle navigation menu"
+            >
+              {isMobileMenuOpen ? <X size={24} color="#ffffff" /> : <Menu size={24} color="#ffffff" />}
+            </button>
+          </div>
         </div>
-      </div>
-    </nav>
-    <ContactUsModal 
-      isOpen={isContactModalOpen} 
-      onClose={() => setIsContactModalOpen(false)} 
-    />
-    <CartDrawer
-      isOpen={isCartOpen}
-      onClose={() => setIsCartOpen(false)}
-      cartItems={cartItems}
-      onUpdateQuantity={(id, color, qty) => updateQuantity(id, qty)}
-      onRemoveItem={(id, color) => deleteItem(id)}
-      onCheckout={() => {
-        alert('Checkout functionality coming soon!');
-        setIsCartOpen(false);
-      }}
-    />
+
+        {/* Mobile Slide-down Menu */}
+        {isMobileMenuOpen && (
+          <div style={styles.mobileMenu} className="luxury-mobile-menu">
+            <button
+              onClick={() => handleNavClick('catalog')}
+              style={styles.mobileMenuItem}
+            >
+              Collection
+            </button>
+            <button
+              onClick={() => handleNavClick('/room-designer')}
+              style={styles.mobileMenuItem}
+            >
+              Room Designer (3D)
+            </button>
+            <button
+              onClick={() => handleNavClick('/calculate-cost')}
+              style={styles.mobileMenuItem}
+            >
+              Cost Estimator
+            </button>
+            <button
+              onClick={() => handleNavClick('about')}
+              style={styles.mobileMenuItem}
+            >
+              About Efive Studio
+            </button>
+            <div style={{ padding: '1rem 0' }}>
+              <button
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  openEnquiry();
+                }}
+                style={{ ...styles.ctaButton, width: '100%', justifyContent: 'center' }}
+              >
+                Start a Project
+              </button>
+            </div>
+          </div>
+        )}
+      </header>
+
+      <ContactUsModal
+        isOpen={isContactModalOpen}
+        onClose={() => setIsContactModalOpen(false)}
+      />
+
+      <CartDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        cartItems={cartItems}
+        onUpdateQuantity={(id, color, qty) => updateQuantity(id, qty)}
+        onRemoveItem={(id, color) => deleteItem(id)}
+        onCheckout={() => {
+          setIsCartOpen(false);
+          openEnquiry();
+        }}
+      />
     </>
   );
 }
 
 const styles = {
-  nav: {
-    position: 'sticky',
+  navTop: {
+    position: 'fixed',
     top: 0,
-    zIndex: 100,
-    backgroundColor: 'rgba(232, 240, 233, 0.95)',
-    backdropFilter: 'blur(10px)',
-    borderBottom: '1px solid hsl(var(--border-color))',
+    left: 0,
+    right: 0,
+    zIndex: 1000,
+    padding: '1.25rem 0',
+    background: 'linear-gradient(180deg, rgba(10, 10, 10, 0.85) 0%, rgba(10, 10, 10, 0.3) 70%, transparent 100%)',
+    backdropFilter: 'blur(8px)',
+    WebkitBackdropFilter: 'blur(8px)',
+    borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+    transition: 'all 0.35s cubic-bezier(0.4, 0, 0.2, 1)',
+  },
+  navScrolled: {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 1000,
     padding: '0.85rem 0',
+    background: 'rgba(10, 10, 10, 0.94)',
+    backdropFilter: 'blur(16px)',
+    WebkitBackdropFilter: 'blur(16px)',
+    borderBottom: '1px solid rgba(200, 169, 110, 0.22)',
+    boxShadow: '0 4px 30px rgba(0, 0, 0, 0.45)',
+    transition: 'all 0.35s cubic-bezier(0.4, 0, 0.2, 1)',
   },
   container: {
+    width: '100%',
+    maxWidth: '100%',
+    padding: '0 2rem 0 1.5rem',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: '1.5rem',
-    padding: '0 2rem',
   },
-  navTagline: {
-    fontFamily: 'var(--font-heading)',
-    fontSize: '1rem',
-    fontWeight: 500,
-    color: 'rgba(44, 43, 41, 0.45)',
-    letterSpacing: '0.01em',
-    whiteSpace: 'nowrap',
-    flexShrink: 0,
-  },
-  navTaglineItalic: {
-    fontStyle: 'italic',
-    fontWeight: 600,
-    color: 'rgba(156, 122, 79, 0.7)',
-  },
-  leftGroup: {
+  logoWrapper: {
     display: 'flex',
     alignItems: 'center',
-    gap: '2rem',
-  },
-  rightGroup: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '1.5rem',
-    flex: '1',
-    justifyContent: 'flex-end',
-  },
-  navTagline: {
-    fontFamily: 'var(--font-heading)',
-    fontSize: '1.05rem',
-    fontWeight: '800',
-    color: '#2C2B29',
-    letterSpacing: '0.02em',
-    whiteSpace: 'nowrap',
-  },
-  navTaglineHighlight: {
-    fontStyle: 'italic',
-    color: '#9C7A4F',
-  },
-  logoContainer: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
     cursor: 'pointer',
     flexShrink: 0,
-    width: '120px',
-    height: '45px',
-    overflow: 'hidden',
+    background: '#ffffff',
+    padding: '5px 12px',
+    borderRadius: '7px',
+    boxShadow: '0 2px 12px rgba(0,0,0,0.2)',
+    transition: 'transform 0.25s ease, box-shadow 0.25s ease',
   },
-  logoImage: {
-    height: '180px', // Large enough so the text fills the 120x45 box
+  logoImg: {
+    height: '38px',
     width: 'auto',
     objectFit: 'contain',
+    display: 'block',
+  },
+  navLinks: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '1.8rem',
+  },
+  navLinkBtn: {
+    background: 'none',
+    border: 'none',
+    color: 'rgba(255, 255, 255, 0.9)',
+    fontFamily: "'Inter', sans-serif",
+    fontSize: '0.82rem',
+    fontWeight: 500,
+    letterSpacing: '0.08em',
+    textTransform: 'uppercase',
+    cursor: 'pointer',
+    padding: '0.4rem 0',
+    position: 'relative',
+    transition: 'color 0.25s ease',
   },
   searchContainer: {
     position: 'relative',
-    flex: '0 1 500px',
+    flex: '0 1 360px',
     display: 'flex',
     alignItems: 'center',
     marginLeft: 'auto',
@@ -312,120 +484,168 @@ const styles = {
   searchIcon: {
     position: 'absolute',
     left: '1rem',
-    color: 'hsl(var(--muted-color))',
-    pointerEvents: 'none',
+    color: '#c8a96e',
+    cursor: 'pointer',
   },
   searchInput: {
     width: '100%',
-    padding: '0.6rem 1rem 0.6rem 2.8rem',
-    border: '1px solid hsl(var(--border-color))',
+    padding: '0.55rem 1rem 0.55rem 2.6rem',
+    backgroundColor: 'rgba(255, 255, 255, 0.07)',
+    border: '1px solid rgba(200, 169, 110, 0.28)',
     borderRadius: '24px',
-    backgroundColor: '#fff',
-    color: 'hsl(var(--text-color))',
-    fontFamily: 'var(--font-body)',
-    fontSize: '0.9rem',
+    color: '#ffffff',
+    fontFamily: "'Inter', sans-serif",
+    fontSize: '0.85rem',
     outline: 'none',
-    transition: 'var(--transition-smooth)',
+    transition: 'all 0.25s ease',
   },
   dropdown: {
     position: 'absolute',
-    top: '100%',
+    top: 'calc(100% + 8px)',
     left: 0,
     right: 0,
-    marginTop: '0.5rem',
-    backgroundColor: '#fff',
-    borderRadius: '12px',
-    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
-    border: '1px solid hsl(var(--border-color))',
+    backgroundColor: '#121212',
+    borderRadius: '10px',
+    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.5)',
+    border: '1px solid rgba(200, 169, 110, 0.3)',
     overflow: 'hidden',
-    zIndex: 1000,
+    zIndex: 1050,
   },
   dropdownItem: {
     display: 'flex',
     alignItems: 'center',
     gap: '0.75rem',
-    padding: '0.75rem 1rem',
+    padding: '0.7rem 1rem',
     cursor: 'pointer',
     transition: 'background-color 0.2s',
   },
-  dropdownIcon: {
-    color: 'hsl(var(--muted-color))',
-    flexShrink: 0,
-  },
   dropdownText: {
-    fontSize: '0.9rem',
-    color: 'hsl(var(--text-color))',
-    fontFamily: 'var(--font-body)',
+    fontSize: '0.85rem',
+    color: '#ffffff',
+    fontFamily: "'Inter', sans-serif",
     whiteSpace: 'nowrap',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
   },
-  actions: {
+  actionsGroup: {
     display: 'flex',
     alignItems: 'center',
-    gap: '1rem',
+    gap: '0.85rem',
     flexShrink: 0,
   },
-  iconContainer: {
+  iconCircle: {
     position: 'relative',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    width: '40px',
-    height: '40px',
+    width: '38px',
+    height: '38px',
     borderRadius: '50%',
-    backgroundColor: '#fff',
-    border: '1px solid hsl(var(--border-color))',
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    border: '1px solid rgba(200, 169, 110, 0.25)',
     cursor: 'pointer',
     transition: 'all 0.2s ease',
   },
   badge: {
     position: 'absolute',
-    top: '-4px',
-    right: '-4px',
-    backgroundColor: 'hsl(var(--primary-color))',
-    color: '#fff',
+    top: '-3px',
+    right: '-3px',
+    backgroundColor: '#c8a96e',
+    color: '#0a0a0a',
     fontSize: '0.65rem',
-    fontWeight: 'bold',
+    fontWeight: '700',
     width: '18px',
     height: '18px',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: '50%',
-    border: '2px solid #fff',
+    border: '1.5px solid #0a0a0a',
   },
   userDropdown: {
     position: 'absolute',
-    top: '120%',
+    top: 'calc(100% + 10px)',
     right: 0,
-    marginTop: '0.5rem',
-    backgroundColor: '#fff',
-    borderRadius: '8px',
-    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
-    border: '1px solid hsl(var(--border-color))',
+    backgroundColor: '#121212',
+    borderRadius: '10px',
+    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.55)',
+    border: '1px solid rgba(200, 169, 110, 0.3)',
     overflow: 'hidden',
-    zIndex: 1000,
-    minWidth: '200px',
+    zIndex: 1050,
+    minWidth: '220px',
     display: 'flex',
     flexDirection: 'column',
     textAlign: 'left',
   },
   userDropdownHeader: {
-    padding: '1rem',
-    fontWeight: 'bold',
-    borderBottom: '1px solid hsl(var(--border-color))',
-    color: 'hsl(var(--text-color))',
-    fontFamily: 'var(--font-body)',
-    fontSize: '0.9rem',
-    cursor: 'default',
+    padding: '0.85rem 1rem',
+    fontWeight: '600',
+    borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+    color: '#c8a96e',
+    fontFamily: "'Cormorant Garamond', serif",
+    fontSize: '1rem',
+    letterSpacing: '0.04em',
   },
   userDropdownItem: {
     padding: '0.75rem 1rem',
     cursor: 'pointer',
-    color: 'hsl(var(--text-color))',
-    fontFamily: 'var(--font-body)',
-    fontSize: '0.85rem',
+    color: 'rgba(255, 255, 255, 0.85)',
+    fontFamily: "'Inter', sans-serif",
+    fontSize: '0.82rem',
     transition: 'background-color 0.2s',
+  },
+  ctaButton: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '0.4rem',
+    padding: '0.6rem 1.3rem',
+    backgroundColor: '#c8a96e',
+    color: '#0a0a0a',
+    border: 'none',
+    borderRadius: '2px',
+    fontFamily: "'Inter', sans-serif",
+    fontSize: '0.78rem',
+    fontWeight: 600,
+    letterSpacing: '0.08em',
+    textTransform: 'uppercase',
+    cursor: 'pointer',
+    transition: 'all 0.25s ease',
+    whiteSpace: 'nowrap',
+  },
+  hamburgerBtn: {
+    display: 'none',
+    background: 'none',
+    border: 'none',
+    cursor: 'pointer',
+    padding: '0.3rem',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mobileMenu: {
+    position: 'absolute',
+    top: '100%',
+    left: 0,
+    right: 0,
+    backgroundColor: '#121212',
+    borderBottom: '1px solid rgba(200, 169, 110, 0.3)',
+    boxShadow: '0 10px 30px rgba(0,0,0,0.6)',
+    padding: '1.25rem 1.5rem',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.75rem',
+  },
+  mobileMenuItem: {
+    background: 'none',
+    border: 'none',
+    color: '#ffffff',
+    fontFamily: "'Inter', sans-serif",
+    fontSize: '0.95rem',
+    fontWeight: 500,
+    letterSpacing: '0.06em',
+    textTransform: 'uppercase',
+    textAlign: 'left',
+    padding: '0.6rem 0',
+    borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+    cursor: 'pointer',
   },
 };
