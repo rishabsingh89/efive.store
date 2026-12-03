@@ -2674,6 +2674,14 @@ svg text {
   box-shadow: 0 4px 18px rgba(200, 169, 110, 0.45);
 }
 
+.luxury-navbar--scrolled .luxury-logo-img {
+  height: 32px !important;
+}
+
+.luxury-logo-wrapper:hover .luxury-logo-img {
+  transform: translateY(-1px) scale(1.04);
+}
+
 @media (max-width: 1240px) {
   .luxury-nav-container {
     padding: 0 1.25rem !important;
@@ -2717,7 +2725,9 @@ svg text {
     gap: 0.5rem !important;
   }
   .luxury-logo-wrapper {
-    padding: 4px 9px !important;
+    padding: 0.15rem 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
   }
   .luxury-logo-img {
     height: 30px !important;
@@ -2746,7 +2756,7 @@ svg text {
     gap: 0.4rem !important;
   }
   .luxury-logo-img {
-    height: 27px !important;
+    height: 28px !important;
   }
   .luxury-actions-group {
     gap: 0.4rem !important;

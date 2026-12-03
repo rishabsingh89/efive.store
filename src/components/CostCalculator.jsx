@@ -218,13 +218,21 @@ export default function CostCalculator() {
             {/* ── Top Bar / Navbar (Image 1 Navbar with Home/About removed as requested) ── */}
             <header className="calc-top-nav" style={styles.topNavbar}>
               <div className="calc-nav-container" style={styles.navContainer}>
-                {/* Brand Logo on Left */}
+                {/* Brand Logo on Left — clean transparent emblem */}
                 <div style={styles.brandLogo} onClick={() => navigate('/')}>
-                  <div style={styles.brandLogoIconBox}>
-                    <Home size={19} color="#9E4316" strokeWidth={2.4} />
-                  </div>
+                  <img
+                    src="/efive-symbol.svg"
+                    alt="Efive Studio"
+                    style={{
+                      height: '30px',
+                      width: 'auto',
+                      display: 'block',
+                      objectFit: 'contain',
+                      filter: 'brightness(0.75) contrast(1.2)',
+                    }}
+                  />
                   <div>
-                    <div style={styles.brandLogoTitle}>DreamSpace</div>
+                    <div style={styles.brandLogoTitle}>Efive Studio</div>
                     <div className="calc-brand-sub" style={styles.brandLogoSubtitle}>Interior Solutions</div>
                   </div>
                 </div>

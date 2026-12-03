@@ -67,7 +67,14 @@ export default function Footer() {
         <div style={styles.grid}>
           {/* Brand Info */}
           <div style={styles.brandCol}>
-            <h3 style={styles.footerLogo}>EFIVE STUDIO</h3>
+            <div style={styles.footerLogoWrap} className="brand-lockup brand-lockup--footer">
+              <img
+                src="/efive-symbol.svg"
+                alt="Efive Studio"
+                className="brand-symbol"
+                style={styles.footerLogoImg}
+              />
+            </div>
             <p style={styles.brandDesc}>
               Designing spaces, shaping comfort. Efive Studio curates high-end modular furniture and aesthetic home decor tailored for modern living.
             </p>
@@ -249,13 +256,18 @@ const styles = {
     flex: '1 1 250px',
     minWidth: 0,
   },
-  footerLogo: {
-    fontFamily: 'var(--font-heading)',
-    fontSize: '1.6rem',
-    fontWeight: 700,
-    letterSpacing: '0.08em',
-    color: '#fff',
+  footerLogoWrap: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    background: 'transparent',
+    padding: 0,
     marginBottom: '1.2rem',
+  },
+  footerLogoImg: {
+    height: '38px',
+    width: 'auto',
+    display: 'block',
+    objectFit: 'contain',
   },
   brandDesc: {
     fontSize: '0.9rem',

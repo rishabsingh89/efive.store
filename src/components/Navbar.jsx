@@ -147,24 +147,21 @@ export default function Navbar({
         style={useSolidNav ? styles.navScrolled : styles.navTop}
       >
         <div className="luxury-nav-container" style={styles.container}>
-          {/* Brand Logo inside White Pill */}
+          {/* Brand Logo — Clean Transparent Symbol matching efive-studio */}
           <div
-            className="luxury-logo-wrapper"
+            className="luxury-logo-wrapper brand-lockup"
             style={styles.logoWrapper}
             onClick={() => navigate('/')}
             role="button"
             tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') navigate('/'); }}
             aria-label="Efive Studio Home"
           >
             <img
-              src="/efivestudio.png"
+              src="/efive-symbol.svg"
               alt="Efive Studio"
-              className="luxury-logo-img"
+              className="luxury-logo-img brand-symbol"
               style={styles.logoImg}
-              onError={(e) => {
-                // Fallback to /logo.jpg if efivestudio.png fails
-                e.currentTarget.src = '/logo.jpg';
-              }}
             />
           </div>
 
@@ -511,21 +508,23 @@ const styles = {
     gap: '1.5rem',
   },
   logoWrapper: {
-    display: 'flex',
+    display: 'inline-flex',
     alignItems: 'center',
     cursor: 'pointer',
     flexShrink: 0,
-    background: '#ffffff',
-    padding: '5px 12px',
-    borderRadius: '7px',
-    boxShadow: '0 2px 12px rgba(0,0,0,0.2)',
-    transition: 'transform 0.25s ease, box-shadow 0.25s ease',
+    background: 'transparent',
+    padding: '0.25rem 0',
+    borderRadius: 0,
+    boxShadow: 'none',
+    transition: 'transform 0.3s ease',
   },
   logoImg: {
-    height: '38px',
+    height: '36px',
     width: 'auto',
     objectFit: 'contain',
     display: 'block',
+    filter: 'drop-shadow(0 2px 12px rgba(0, 0, 0, 0.45))',
+    transition: 'transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.35s ease, height 0.35s ease',
   },
   navLinks: {
     display: 'flex',
