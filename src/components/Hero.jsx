@@ -35,7 +35,7 @@ const defaultSlides = [
     description:
       'We treat every curated piece with utmost care. Experience seamless, scheduled delivery handled by our trained logistics team across India.',
     image: '/delivery_realistic.jpg',
-    focalPosition: 'center 35%',
+    focalPosition: '54% 35%',
     primaryCta: 'Submit Your Enquiry',
     secondaryCta: 'Explore Our Work',
   },
@@ -47,7 +47,7 @@ const defaultSlides = [
     description:
       'Sit back and relax. Our skilled professionals assemble and align your furniture with precision, leaving your space clean and ready to enjoy.',
     image: '/assembly_realistic.jpg',
-    focalPosition: '36% 42%',
+    focalPosition: '38% 42%',
     primaryCta: 'Submit Your Enquiry',
     secondaryCta: 'Explore Our Work',
   },

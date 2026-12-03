@@ -180,7 +180,7 @@ export default function Storefront() {
           onEnquiryClick={() => setIsEnquiryModalOpen(true)}
         />
 
-        {/* Stats Strip & Marquee Strip matching Video */}
+        {/* Full-Width Architectural Marquee Strip */}
         <StatsStrip />
 
         {/* Luxury Interior Solutions */}
