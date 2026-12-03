@@ -68,7 +68,6 @@ const defaultSlides = [
 const Hero = React.memo(function Hero({ onExploreClick, onEnquiryClick }) {
   const [heroCMS, setHeroCMS] = useState(getHeroCMS());
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
 
   // Cleanly merge CMS fields without duplicating titles or dropping default copy
   const slides = (heroCMS?.slides && heroCMS.slides.length > 0)
@@ -106,14 +105,14 @@ const Hero = React.memo(function Hero({ onExploreClick, onEnquiryClick }) {
     };
   }, []);
 
-  // Autoplay: cycles slides every 6s, pauses on hover
+  // Continuous autoplay: cycles slides every 2s regardless of mouse hover
   useEffect(() => {
-    if (isHovered) return;
-    const timer = setInterval(() => {
+    if (totalSlides <= 1) return;
+    const timer = setTimeout(() => {
       setCurrentSlide((prev) => (prev + 1) % totalSlides);
-    }, 6000);
-    return () => clearInterval(timer);
-  }, [isHovered, totalSlides]);
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [currentSlide, totalSlides]);
 
   // Keyboard navigation
   useEffect(() => {
@@ -142,8 +141,6 @@ const Hero = React.memo(function Hero({ onExploreClick, onEnquiryClick }) {
     <section
       id="hero"
       className="hero-fullscreen"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
     >
       {/* ── Media Showcase Wrapper: fullscreen on desktop, natural landscape stage on mobile/tablet ── */}
       <div className="hero-media-stage">
